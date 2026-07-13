@@ -2,7 +2,7 @@ output_dir: results/competition_eval
 soup_reward: 20
 
 submissions:
-  - name: grupo_XX          # <-- CAMBIA esto por el nombre de tu grupo
+  - name: Hyperion.net
     path: policies/student_agent.py
     class_name: StudentAgent
 
