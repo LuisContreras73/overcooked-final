@@ -18,15 +18,11 @@ uv venv .venv --python 3.10
 Write-Host "[2/3] Instalando dependencias..." -ForegroundColor Cyan
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 
-Write-Host "[3/3] Verificando instalacion (tools/verify_setup.py)..." -ForegroundColor Cyan
-& .venv\Scripts\python.exe tools/verify_setup.py
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "La verificacion encontro problemas (ver arriba)." -ForegroundColor Red
-    exit 1
-}
+Write-Host "[3/3] Verificando que el agente carga sus pesos..." -ForegroundColor Cyan
+& .venv\Scripts\python.exe -c "import sys; sys.path.insert(0, '.'); import numpy as np; from policies.student_agent import StudentAgent; a = StudentAgent({}); a.reset(); print('OK: StudentAgent decide ->', a.act(np.zeros(96, dtype=np.float32)))"
+if ($LASTEXITCODE -ne 0) { Write-Host "Fallo la verificacion (ver arriba)." -ForegroundColor Red; exit 1 }
 
 Write-Host ""
 Write-Host "Listo. Comandos utiles (ver README.md):" -ForegroundColor Green
-Write-Host "  .venv\Scripts\python.exe -m src.run_game --config configs/play.yaml       # ver el juego"
-Write-Host "  .venv\Scripts\python.exe -m src.run_game --config configs/evaluate.yaml   # nuestro agente en evaluacion"
-Write-Host "  .venv\Scripts\python.exe tools/evaluate_matrix.py --layouts scenario_4 --partners greedy random_motion --seeds 3 --horizon 400"
+Write-Host "  .venv\Scripts\python.exe -m src.evaluate_competition --config configs/competition.yaml --scenario 1"
+Write-Host "  .venv\Scripts\python.exe -m src.evaluate_competition --config configs/competition.yaml --scenario 1 --render"

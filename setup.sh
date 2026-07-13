@@ -18,11 +18,10 @@ uv venv .venv --python 3.10
 echo "[2/3] Instalando dependencias..."
 uv pip install --python .venv/bin/python -r requirements.txt
 
-echo "[3/3] Verificando instalación (tools/verify_setup.py)..."
-.venv/bin/python tools/verify_setup.py
+echo "[3/3] Verificando que el agente carga sus pesos..."
+.venv/bin/python -c "import sys; sys.path.insert(0, '.'); import numpy as np; from policies.student_agent import StudentAgent; a = StudentAgent({}); a.reset(); print('OK: StudentAgent decide ->', a.act(np.zeros(96, dtype=np.float32)))"
 
 echo ""
 echo "Listo. Comandos útiles (ver README.md):"
-echo "  .venv/bin/python -m src.run_game --config configs/play.yaml       # ver el juego"
-echo "  .venv/bin/python -m src.run_game --config configs/evaluate.yaml   # nuestro agente en evaluación"
-echo "  .venv/bin/python tools/evaluate_matrix.py --layouts scenario_4 --partners greedy random_motion --seeds 3 --horizon 400"
+echo "  .venv/bin/python -m src.evaluate_competition --config configs/competition.yaml --scenario 1"
+echo "  .venv/bin/python -m src.evaluate_competition --config configs/competition.yaml --scenario 1 --render"

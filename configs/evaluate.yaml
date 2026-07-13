@@ -1,23 +1,19 @@
-# Config de EVALUACION del agente (formato del profesor).
-# Cambia SOLO el bloque environment segun el layout/horizon que revele el profesor.
-# Nuestro agente va como python_class -> policies/student_agent.py (StudentAgent).
-# El compañero (agent_1) se cambia por ronda (greedy_full_task, random_motion, etc.).
-#
-#   .venv\Scripts\python.exe -m src.run_game --config configs/evaluate.yaml
-
-seed: 0
+seed: 67
 mode: evaluation
 environment:
-  layout_name: null
-  layout_file: configs/layouts/scenario_4.layout
-  horizon: 400
+  layout_name: cramped_room
+  layout_file: null
+  horizon: 250
   old_dynamics: true
 policies:
   agent_0:
     type: python_class
-    path: policies/student_agent.py
+    path: policies/template.py
     class_name: StudentAgent
-    name: student_bc
+    name: student_template
+    config:
+      action: stay
+    random_action_prob: 0.0
     max_action_time_ms: 100
     invalid_action: stay
     timeout_action: stay
@@ -31,11 +27,13 @@ policies:
     invalid_action: stay
     timeout_action: stay
 execution:
-  num_episodes: 3
+  num_episodes: 5
   episode_seeds:
-  - 0
-  - 1
-  - 2
+  - 67
+  - 68
+  - 69
+  - 70
+  - 71
   swap_agent_positions: true
 observation:
   type: featurized
@@ -46,6 +44,6 @@ rendering:
   save_gif: false
 logging:
   output_dir: outputs/evaluation_run
-  save_step_log: false
+  save_step_log: true
   save_episode_summary: true
   save_trajectory_pickle: false

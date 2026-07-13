@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from overcooked_ai_py.mdp.overcooked_env import OvercookedEnv
-from overcooked_ai_py.mdp.overcooked_mdp import OvercookedGridworld, Recipe
+from overcooked_ai_py.mdp.overcooked_mdp import OvercookedGridworld
 
 
 class LayoutConfigError(ValueError):
@@ -46,13 +46,6 @@ def load_custom_layout_dict(layout_file: str | Path) -> dict[str, Any]:
 
 def build_mdp(environment_config: dict[str, Any]) -> OvercookedGridworld:
     """Build an OvercookedGridworld from a built-in layout name or a custom file."""
-    # Workaround (extension del equipo): layouts con start_state (p.ej.
-    # tutorial_1) parsean Recipes ANTES de que el constructor configure la
-    # clase global Recipe, y crashean si son el primer layout del proceso.
-    # Una configuracion por defecto aqui lo evita; el constructor del MDP la
-    # sobreescribe despues con los parametros reales del layout.
-    if getattr(Recipe, "_configured", True) is False:
-        Recipe.configure({})
     layout_name = environment_config.get("layout_name")
     layout_file = environment_config.get("layout_file")
     old_dynamics = bool(environment_config.get("old_dynamics", True))

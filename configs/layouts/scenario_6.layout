@@ -1,11 +1,12 @@
 {
     "grid": """
-XXXXXXXXX
-O 1 X 2 O
-P   X   P
-D   X   D
-S   X   S
-XXXXXXXXX
+XXXXXXXXXXXXX
+X1  O   P  SX
+X XXX X XX  X
+X   D X     X
+X X   P   X X
+X   X  O   2X
+XXXXXXXXXXXXX
 """,
     "start_bonus_orders": [],
     "start_all_orders": [

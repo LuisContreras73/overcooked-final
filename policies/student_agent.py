@@ -1,9 +1,11 @@
-﻿"""StudentAgent v3: BC en numpy puro + contramedidas anti-0-sopas (S3 counter_circuit).
+﻿"""StudentAgent: Behavioral Cloning en numpy puro + capa de reglas de seguridad.
 
-Copia mejorada de policies/student_agent.py. La red y el contrato act(obs)->int
-no cambian; se agregan tres capas de seguridad dictadas por la autopsia de los
-episodios de 0 sopas en counter_circuit vs greedy_caos (80 episodios), mas
-el vigilante porta-plato (1b) que libera las manos con ollas muertas:
+Agente para la competencia de Overcooked-AI. Red MLP (ensemble) entrenada por
+imitation learning sobre la observacion featurized (96 dims por frame, apilado
+de 2 frames), servida en numpy puro (sin torch/GPU en inferencia, < 3 ms por
+accion). Contrato act(obs) -> int en {0..5}. Sobre la red hay una capa de
+reglas de seguridad que evita los modos de fallo tipicos (bucles, atascos,
+sopas/platos abandonados):
 
 1. RESCATE PORTA-SOPA (global): si llevamos una sopa, bloquear el INTERACT que
    la dejaria en un counter y, si tras HOLD_GRACE ticks seguimos sin entregar,
@@ -46,8 +48,7 @@ el vigilante porta-plato (1b) que libera las manos con ollas muertas:
    en el official-14 (p.ej. tutorial_2|stay 11->0 sopas).
 
 Indices de la obs featurized (96 dims por frame, 2 jugadores, 2 ollas),
-verificados empiricamente con scratchpad/verify_feat_idx.py comparando feature
-vs estado real durante 200 ticks x 2 jugadores (9600 checks, 0 mismatches):
+verificados empiricamente comparando cada feature contra el estado real del MDP:
 
     [0:4]   orientacion propia one-hot (orden N,S,E,W = indices de accion 0-3)
     [4:8]   objeto en mano one-hot (onion, soup, dish, tomato)
@@ -113,15 +114,16 @@ DISH_DROP_COOLDOWN = 30  # ticks entre intentos de soltado (1 por racha)
 
 
 def _resolve_weights_path(config: dict) -> Path:
-    """Busca el archivo de pesos en varios lugares, en este orden:
+    """Busca el archivo de pesos, en este orden:
 
-    1. config['weights_path'] (absoluta, o relativa al cwd, a la carpeta de
-       este .py y a la raiz del repo),
+    1. config['weights_path'] o config['model_path'] (el harness de competencia
+       inyecta 'model_path'); absoluta, o relativa al cwd, a la carpeta de este
+       .py y a la raiz del repo,
     2. 'bc_policy.npz' JUNTO a este archivo .py (formato de entrega),
-    3. models/bc_policy.npz relativo a la raiz del repo (desarrollo local).
+    3. models/bc_policy.npz relativo a la raiz del repo.
     """
     here = Path(__file__).resolve().parent
-    configured = config.get("weights_path")
+    configured = config.get("weights_path") or config.get("model_path")
     if configured:
         p = Path(configured)
         candidates = [p] if p.is_absolute() else [Path.cwd() / p, here / p, here / p.name, REPO_ROOT / p]
@@ -130,15 +132,14 @@ def _resolve_weights_path(config: dict) -> Path:
                 return candidate
         searched = "\n  - ".join(str(c) for c in candidates)
         raise FileNotFoundError(
-            f"weights_path='{configured}' no existe. Rutas buscadas:\n  - {searched}"
+            f"Pesos '{configured}' no encontrados. Rutas buscadas:\n  - {searched}"
         )
 
     for candidate in (here / "bc_policy.npz", REPO_ROOT / "models" / "bc_policy.npz"):
         if candidate.exists():
             return candidate
     raise FileNotFoundError(
-        "No se encontro bc_policy.npz (ni junto al .py ni en models/). "
-        "Entrena con tools/train_bc.py o coloca bc_policy.npz junto a student_agent_v3.py"
+        "No se encontro bc_policy.npz (ni junto a student_agent.py ni en models/)."
     )
 
 
