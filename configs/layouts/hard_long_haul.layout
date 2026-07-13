@@ -1,0 +1,18 @@
+{
+    "grid": """
+XXXXXXXXXX
+O        P
+X XXXXXXXX
+X 1      X
+XXXXXXXX X
+X        X
+X XXXXXXXX
+S       2X
+XXXXXDXXXX
+""",
+    "start_bonus_orders": [],
+    "start_all_orders": [
+        {"ingredients": ["onion", "onion", "onion"]}
+    ],
+    "rew_shaping_params": None
+}

@@ -1,0 +1,22 @@
+# Entorno virtual
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Salidas auxiliares del runner (regenerables)
+outputs/
+
+# Carpeta de entrega (se regenera con tools/package_agent.py)
+delivery/
+
+# Datos temporales
+data/_test/
+
+# SO / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
